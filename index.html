@@ -63,6 +63,60 @@
       </section>
     </section>
 
+<!-- ARROW ESCAPE GAME -->
+<section id="arrow-screen" class="hidden">
+
+  <button class="back-button" id="arrow-back-button">
+    ← All Games
+  </button>
+
+  <div class="game-heading">
+    <span>➡️ ARROW PUZZLE</span>
+    <h1>Arrow Escape</h1>
+    <p>Clear the board by removing every arrow!</p>
+  </div>
+
+  <div class="arrow-level">
+    <button id="previous-level">‹</button>
+    <strong>Level <span id="arrow-level-number">1</span></strong>
+    <button id="arrow-settings">⚙️</button>
+  </div>
+
+  <div class="arrow-stats">
+    <div class="stat-card">
+      <span>Moves</span>
+      <strong id="arrow-moves">0</strong>
+    </div>
+
+    <div class="stat-card">
+      <span>Lives</span>
+      <strong id="arrow-lives">❤️❤️❤️</strong>
+    </div>
+
+    <div class="stat-card">
+      <span>Difficulty</span>
+      <strong id="arrow-difficulty">Normal</strong>
+    </div>
+  </div>
+
+  <div id="arrow-board" class="arrow-board">
+    <!-- Arrow puzzle will be generated here -->
+  </div>
+
+  <div class="arrow-actions">
+    <button id="arrow-hint">💡 Hint</button>
+    <button id="arrow-restart">↻ Restart</button>
+  </div>
+
+  <div id="arrow-win-message" class="win-message hidden">
+    <div class="win-emoji">🏆</div>
+    <h2>Level Complete!</h2>
+    <p>You cleared every arrow!</p>
+    <button id="arrow-next-level">Next Level →</button>
+  </div>
+
+</section>
+
     <!-- MEMORY GAME -->
     <section id="memory-screen" class="hidden">
       <button class="back-button" id="back-button">← All Games</button>
