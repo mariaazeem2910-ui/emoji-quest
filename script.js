@@ -1,5 +1,5 @@
 
-  const puzzles = [
+  const puzzles =
   ["🐈 + 🐟", "catfish", "CAT + FISH = CATFISH"],
   ["🐂 + 🐸", "bullfrog", "BULL + FROG = BULLFROG"],
   ["🐉 + 🪰", "dragonfly", "DRAGON + FLY = DRAGONFLY"],
