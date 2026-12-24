@@ -1,0 +1,149 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #17132d;
+  color: #ffffff;
+  min-height: 100vh;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 7%;
+  border-bottom: 1px solid #30294c;
+}
+
+.logo {
+  font-size: 21px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.coins {
+  background: #30294c;
+  padding: 10px 15px;
+  border-radius: 25px;
+  font-weight: bold;
+  color: #ffd76a;
+}
+
+.hero {
+  text-align: center;
+  padding: 65px 20px 45px;
+}
+
+.eyebrow {
+  color: #b69cff;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  margin-bottom: 18px;
+}
+
+.hero h1 {
+  font-size: clamp(36px, 8vw, 58px);
+  line-height: 1.12;
+  margin-bottom: 18px;
+}
+
+.hero p:last-child {
+  color: #b8b2cc;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.games-section {
+  max-width: 950px;
+  margin: auto;
+  padding: 10px 20px 50px;
+}
+
+.games-section h2 {
+  font-size: 24px;
+  margin-bottom: 22px;
+}
+
+.game-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.game-card {
+  border: 1px solid #393153;
+  border-radius: 20px;
+  padding: 25px 12px;
+  color: white;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  background: #25203e;
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.game-card:hover {
+  transform: translateY(-5px);
+  border-color: #a58bff;
+}
+
+.game-emoji {
+  font-size: 45px;
+  margin-bottom: 5px;
+}
+
+.game-name {
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.game-info {
+  color: #b8b2cc;
+  font-size: 13px;
+}
+
+.animal { background: linear-gradient(145deg, #343052, #25203e); }
+.movie { background: linear-gradient(145deg, #443052, #25203e); }
+.place { background: linear-gradient(145deg, #25465a, #25203e); }
+.food { background: linear-gradient(145deg, #59402f, #25203e); }
+.object { background: linear-gradient(145deg, #344b50, #25203e); }
+.sport { background: linear-gradient(145deg, #3e4b31, #25203e); }
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #88819f;
+  border-top: 1px solid #30294c;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .game-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .hero {
+    padding-top: 50px;
+  }
+
+  .game-card {
+    padding: 22px 8px;
+  }
+
+  .game-emoji {
+    font-size: 38px;
+  }
+
+  .game-name {
+    font-size: 14px;
+  }
+}
