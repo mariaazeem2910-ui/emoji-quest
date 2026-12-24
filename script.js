@@ -1,271 +1,259 @@
+
 // MINI GAME HUB - MEMORY MATCH
 
-const homeScreen = document.getElementById("home-screen");
-const memoryScreen = document.getElementById("memory-screen");
+document.addEventListener("DOMContentLoaded", () => {
+  const $ = (id) => document.getElementById(id);
 
-const memoryGrid = document.getElementById("memory-grid");
-const movesDisplay = document.getElementById("moves");
-const timerDisplay = document.getElementById("timer");
-const matchesDisplay = document.getElementById("matches");
+  const homeScreen = $("home-screen");
+  const memoryScreen = $("memory-screen");
+  const memoryGrid = $("memory-grid");
 
-const difficultySelect = document.getElementById("difficulty");
-const winMessage = document.getElementById("win-message");
-const winDetails = document.getElementById("win-details");
+  const movesDisplay = $("moves");
+  const timerDisplay = $("timer");
+  const matchesDisplay = $("matches");
 
-const restartButton = document.getElementById("restart-button");
-const playAgainButton = document.getElementById("play-again-button");
+  const difficultySelect = $("difficulty");
+  const winMessage = $("win-message");
+  const winDetails = $("win-details");
 
-const animalCard = document.getElementById("memory-card");
-const backButton = document.getElementById("back-button");
-const homeLink = document.getElementById("home-link");
+  const emojis = [
+    "🐸", "🍕", "🚀", "🐼", "🌈", "🍓",
+    "🦊", "⚽", "🐙", "🎸", "🍩", "🦋",
+    "🐳", "🍉", "🦁", "🌻"
+  ];
 
-const emojis = [
-  "🐸", "🍕", "🚀", "🐼", "🌈", "🍓",
-  "🦊", "⚽", "🐙", "🎸", "🍩", "🦋",
-  "🐳", "🍉", "🦁", "🌻"
-];
+  const pairCounts = {
+    easy: 8,
+    medium: 10,
+    hard: 12
+  };
 
-let firstCard = null;
-let secondCard = null;
-let locked = false;
+  let firstCard = null;
+  let secondCard = null;
+  let locked = false;
+  let moves = 0;
+  let matches = 0;
+  let seconds = 0;
+  let timerInterval = null;
+  let gameStarted = false;
 
-let moves = 0;
-let matches = 0;
-let seconds = 0;
+  let bestTimes = {};
 
-let timerInterval = null;
-let gameStarted = false;
+  try {
+    bestTimes = JSON.parse(
+      localStorage.getItem("memoryBestTimes") || "{}"
+    );
 
-let bestTimes = JSON.parse(
-  localStorage.getItem("memoryBestTimes") || "{}"
-);
-
-const pairCounts = {
-  easy: 8,
-  medium: 10,
-  hard: 12
-};
-
-// OPEN GAME
-
-function openMemoryGame() {
-  homeScreen.classList.add("hidden");
-  memoryScreen.classList.remove("hidden");
-  startGame();
-}
-
-function goHome() {
-  stopTimer();
-  memoryScreen.classList.add("hidden");
-  homeScreen.classList.remove("hidden");
-}
-
-// TIMER
-
-function startTimer() {
-  if (gameStarted) return;
-
-  gameStarted = true;
-
-  timerInterval = setInterval(() => {
-    seconds++;
-    updateTimer();
-  }, 1000);
-}
-
-function stopTimer() {
-  clearInterval(timerInterval);
-  timerInterval = null;
-  gameStarted = false;
-}
-
-function updateTimer() {
-  const minutes = Math.floor(seconds / 60);
-  const remainingSeconds = seconds % 60;
-
-  timerDisplay.textContent =
-    String(minutes).padStart(2, "0") + ":" +
-    String(remainingSeconds).padStart(2, "0");
-}
-
-// START GAME
-
-function startGame() {
-  stopTimer();
-
-  firstCard = null;
-  secondCard = null;
-  locked = false;
-
-  moves = 0;
-  matches = 0;
-  seconds = 0;
-
-  updateStats();
-
-  winMessage.classList.add("hidden");
-
-  const difficulty = difficultySelect.value;
-  const totalPairs = pairCounts[difficulty];
-
-  matchesDisplay.textContent = "0 / " + totalPairs;
-
-  const selectedEmojis = shuffle([...emojis]).slice(0, totalPairs);
-
-  const cards = shuffle([
-    ...selectedEmojis,
-    ...selectedEmojis
-  ]);
-
-  memoryGrid.innerHTML = "";
-
-  cards.forEach((emoji, index) => {
-    const card = document.createElement("button");
-
-    card.className = "memory-card";
-    card.textContent = "❓";
-    card.dataset.emoji = emoji;
-    card.dataset.index = index;
-    card.setAttribute("aria-label", "Hidden card");
-
-    card.addEventListener("click", () => flipCard(card));
-
-    memoryGrid.appendChild(card);
-  });
-}
-
-// SHUFFLE
-
-function shuffle(array) {
-  const result = [...array];
-
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-
-    [result[i], result[j]] = [result[j], result[i]];
+    if (!bestTimes || typeof bestTimes !== "object" ||
+        Array.isArray(bestTimes)) {
+      bestTimes = {};
+    }
+  } catch (error) {
+    bestTimes = {};
   }
 
-  return result;
-}
+  function shuffle(array) {
+    const result = [...array];
 
-// FLIP CARDS
-
-function flipCard(card) {
-  if (locked) return;
-  if (card === firstCard) return;
-  if (card.classList.contains("flipped")) return;
-  if (card.classList.contains("matched")) return;
-
-  startTimer();
-
-  card.classList.add("flipped");
-  card.textContent = card.dataset.emoji;
-  card.setAttribute("aria-label", card.dataset.emoji);
-
-  if (!firstCard) {
-    firstCard = card;
-    return;
-  }
-
-  secondCard = card;
-  moves++;
-
-  updateStats();
-
-  if (firstCard.dataset.emoji === secondCard.dataset.emoji) {
-    firstCard.classList.add("matched");
-    secondCard.classList.add("matched");
-
-    firstCard.disabled = true;
-    secondCard.disabled = true;
-
-    matches++;
-
-    resetTurn();
-    updateStats();
-
-    if (matches === pairCounts[difficultySelect.value]) {
-      finishGame();
+    for (let i = result.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [result[i], result[j]] = [result[j], result[i]];
     }
 
-  } else {
-    locked = true;
+    return result;
+  }
 
-    setTimeout(() => {
-      firstCard.classList.remove("flipped");
-      secondCard.classList.remove("flipped");
+  function updateTimer() {
+    const minutes = Math.floor(seconds / 60);
+    const remaining = seconds % 60;
 
-      firstCard.textContent = "❓";
-      secondCard.textContent = "❓";
+    timerDisplay.textContent =
+      String(minutes).padStart(2, "0") + ":" +
+      String(remaining).padStart(2, "0");
+  }
 
-      firstCard.setAttribute("aria-label", "Hidden card");
-      secondCard.setAttribute("aria-label", "Hidden card");
+  function updateStats() {
+    movesDisplay.textContent = moves;
 
+    matchesDisplay.textContent =
+      matches + " / " + pairCounts[difficultySelect.value];
+
+    updateTimer();
+  }
+
+  function stopTimer() {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    gameStarted = false;
+  }
+
+  function startTimer() {
+    if (gameStarted) return;
+
+    gameStarted = true;
+
+    timerInterval = setInterval(() => {
+      seconds++;
+      updateTimer();
+    }, 1000);
+  }
+
+  function startGame() {
+    stopTimer();
+
+    firstCard = null;
+    secondCard = null;
+    locked = false;
+
+    moves = 0;
+    matches = 0;
+    seconds = 0;
+
+    updateStats();
+    winMessage.classList.add("hidden");
+
+    const totalPairs = pairCounts[difficultySelect.value];
+    const selected = shuffle(emojis).slice(0, totalPairs);
+
+    const cards = shuffle([...selected, ...selected]);
+
+    memoryGrid.innerHTML = "";
+
+    cards.forEach((emoji) => {
+      const card = document.createElement("button");
+
+      card.type = "button";
+      card.className = "memory-card";
+      card.textContent = "❓";
+      card.dataset.emoji = emoji;
+      card.setAttribute("aria-label", "Hidden card");
+
+      card.addEventListener("click", () => flipCard(card));
+
+      memoryGrid.appendChild(card);
+    });
+  }
+
+  function resetTurn() {
+    firstCard = null;
+    secondCard = null;
+    locked = false;
+  }
+
+  function finishGame() {
+    stopTimer();
+
+    const difficulty = difficultySelect.value;
+    const oldBest = bestTimes[difficulty];
+
+    let newRecord = false;
+
+    if (oldBest === undefined || seconds < oldBest) {
+      bestTimes[difficulty] = seconds;
+
+      try {
+        localStorage.setItem(
+          "memoryBestTimes",
+          JSON.stringify(bestTimes)
+        );
+      } catch (error) {
+        // Game can still finish if storage is unavailable.
+      }
+
+      newRecord = true;
+    }
+
+    winMessage.classList.remove("hidden");
+
+    winDetails.textContent =
+      "All pairs matched in " + moves +
+      " moves and " + timerDisplay.textContent +
+      (newRecord ? ". 🏆 New best time!" : ".");
+  }
+
+  function flipCard(card) {
+    if (locked || card === firstCard) return;
+    if (card.classList.contains("flipped")) return;
+    if (card.classList.contains("matched")) return;
+
+    startTimer();
+
+    card.classList.add("flipped");
+    card.textContent = card.dataset.emoji;
+    card.setAttribute("aria-label", card.dataset.emoji);
+
+    if (!firstCard) {
+      firstCard = card;
+      return;
+    }
+
+    secondCard = card;
+    moves++;
+
+    updateStats();
+
+    if (firstCard.dataset.emoji === secondCard.dataset.emoji) {
+      firstCard.classList.add("matched");
+      secondCard.classList.add("matched");
+
+      firstCard.disabled = true;
+      secondCard.disabled = true;
+
+      matches++;
       resetTurn();
-    }, 850);
-  }
-}
+      updateStats();
 
-function resetTurn() {
-  firstCard = null;
-  secondCard = null;
-  locked = false;
-}
+      if (matches === pairCounts[difficultySelect.value]) {
+        finishGame();
+      }
+    } else {
+      locked = true;
 
-// STATS
+      const previousFirst = firstCard;
+      const previousSecond = secondCard;
 
-function updateStats() {
-  movesDisplay.textContent = moves;
-  matchesDisplay.textContent =
-    matches + " / " + pairCounts[difficultySelect.value];
+      setTimeout(() => {
+        previousFirst.classList.remove("flipped");
+        previousSecond.classList.remove("flipped");
 
-  updateTimer();
-}
+        previousFirst.textContent = "❓";
+        previousSecond.textContent = "❓";
 
-// WIN
+        previousFirst.setAttribute("aria-label", "Hidden card");
+        previousSecond.setAttribute("aria-label", "Hidden card");
 
-function finishGame() {
-  stopTimer();
-
-  const difficulty = difficultySelect.value;
-  const oldBest = bestTimes[difficulty];
-
-  let newRecord = false;
-
-  if (oldBest === undefined || seconds < oldBest) {
-    bestTimes[difficulty] = seconds;
-    localStorage.setItem(
-      "memoryBestTimes",
-      JSON.stringify(bestTimes)
-    );
-    newRecord = true;
+        resetTurn();
+      }, 850);
+    }
   }
 
-  winMessage.classList.remove("hidden");
+  function openMemoryGame() {
+    homeScreen.classList.add("hidden");
+    memoryScreen.classList.remove("hidden");
+    startGame();
+  }
 
-  winDetails.textContent =
-    "You matched all pairs in " + moves +
-    " moves and " + timerDisplay.textContent + "." +
-    (newRecord ? " 🏆 New best time!" : "");
-}
+  function goHome() {
+    stopTimer();
+    memoryScreen.classList.add("hidden");
+    homeScreen.classList.remove("hidden");
+  }
 
-// BUTTONS
+  // Connect buttons safely.
 
-animalCard.addEventListener("click", openMemoryGame);
+  $("memory-card").addEventListener("click", openMemoryGame);
+  $("back-button").addEventListener("click", goHome);
 
-backButton.addEventListener("click", goHome);
+  $("home-link").addEventListener("click", (event) => {
+    event.preventDefault();
+    goHome();
+  });
 
-homeLink.addEventListener("click", function(event) {
-  event.preventDefault();
-  goHome();
+  $("restart-button").addEventListener("click", startGame);
+  $("play-again-button").addEventListener("click", startGame);
+
+  difficultySelect.addEventListener("change", startGame);
+
+  // Initial setup.
+  updateStats();
 });
-
-restartButton.addEventListener("click", startGame);
-
-playAgainButton.addEventListener("click", startGame);
-
-difficultySelect.addEventListener("change", startGame);
-
-// INITIAL SETUP
-
-updateStats();
