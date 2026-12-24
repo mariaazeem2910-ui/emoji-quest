@@ -133,6 +133,9 @@
 
   <footer>Made for curious minds ✨</footer>
 
-  <script src="script.js?v=2"></script>
-</body>
-</html>
+  <script>
+window.onerror = function(message, source, line) {
+  alert("Game error: " + message + " | Line: " + line);
+};
+</script>
+<script src="script.js?v=3"></script>
