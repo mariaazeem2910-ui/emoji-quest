@@ -254,6 +254,279 @@ document.addEventListener("DOMContentLoaded", () => {
 
   difficultySelect.addEventListener("change", startGame);
 
+  // ==================================
+  // ARROW ESCAPE GAME
+  // ==================================
+
+  const arrowScreen = $("arrow-screen");
+  const arrowBoard = $("arrow-board");
+  const arrowMoves = $("arrow-moves");
+  const arrowLives = $("arrow-lives");
+  const arrowLevelNumber = $("arrow-level-number");
+  const arrowDifficulty = $("arrow-difficulty");
+  const arrowWin = $("arrow-win-message");
+
+  let arrowLevel = 1;
+  let arrowMoveCount = 0;
+  let arrowLifeCount = 3;
+  let arrowPaths = [];
+  let arrowLocked = false;
+
+  const arrowDirections = {
+    right: [1, 0],
+    left: [-1, 0],
+    up: [0, -1],
+    down: [0, 1]
+  };
+
+  // Each arrow is a winding path.
+  // The final point is the arrowhead.
+
+  const arrowLevels = [
+    [
+      { points: [[0,0],[1,0],[1,1],[2,1]], dir: "right" },
+      { points: [[7,0],[6,0],[6,1],[5,1]], dir: "left" },
+      { points: [[0,4],[1,4],[1,3],[2,3]], dir: "right" },
+      { points: [[7,4],[6,4],[6,3],[5,3]], dir: "left" },
+      { points: [[2,7],[2,6],[3,6],[3,5]], dir: "up" },
+      { points: [[5,7],[5,6],[4,6],[4,5]], dir: "up" }
+    ],
+    [
+      { points: [[0,1],[1,1],[1,2],[2,2]], dir: "right" },
+      { points: [[7,1],[6,1],[6,2],[5,2]], dir: "left" },
+      { points: [[0,6],[1,6],[1,5],[2,5]], dir: "right" },
+      { points: [[7,6],[6,6],[6,5],[5,5]], dir: "left" },
+      { points: [[3,7],[3,6],[4,6],[4,5]], dir: "up" },
+      { points: [[4,0],[4,1],[3,1],[3,2]], dir: "down" }
+    ]
+  ];
+
+  function openArrowGame() {
+    homeScreen.classList.add("hidden");
+    memoryScreen.classList.add("hidden");
+    arrowScreen.classList.remove("hidden");
+    startArrowLevel();
+  }
+
+  function closeArrowGame() {
+    arrowScreen.classList.add("hidden");
+    homeScreen.classList.remove("hidden");
+  }
+
+  function startArrowLevel() {
+    arrowLocked = false;
+    arrowMoveCount = 0;
+    arrowLifeCount = 3;
+
+    const levelIndex = (arrowLevel - 1) % arrowLevels.length;
+
+    arrowPaths = arrowLevels[levelIndex].map((item, index) => ({
+      id: index,
+      points: item.points.map(point => [...point]),
+      dir: item.dir,
+      removed: false
+    }));
+
+    arrowWin.classList.add("hidden");
+    updateArrowStats();
+    drawArrowBoard();
+  }
+
+  function updateArrowStats() {
+    arrowMoves.textContent = arrowMoveCount;
+    arrowLives.textContent = "❤️".repeat(arrowLifeCount) +
+      "🖤".repeat(3 - arrowLifeCount);
+
+    arrowLevelNumber.textContent = arrowLevel;
+    arrowDifficulty.textContent =
+      arrowLevel < 4 ? "Normal" : "Hard";
+  }
+
+  function drawArrowBoard() {
+    const svgNS = "http://www.w3.org/2000/svg";
+
+    arrowBoard.innerHTML = "";
+
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("viewBox", "0 0 8 8");
+    svg.setAttribute("preserveAspectRatio", "none");
+
+    // Arrowhead marker.
+    const defs = document.createElementNS(svgNS, "defs");
+    const marker = document.createElementNS(svgNS, "marker");
+
+    marker.setAttribute("id", "arrow-head");
+    marker.setAttribute("markerWidth", "5");
+    marker.setAttribute("markerHeight", "5");
+    marker.setAttribute("refX", "4");
+    marker.setAttribute("refY", "2.5");
+    marker.setAttribute("orient", "auto");
+
+    const triangle = document.createElementNS(svgNS, "path");
+    triangle.setAttribute("d", "M0,0 L5,2.5 L0,5 Z");
+    triangle.setAttribute("fill", "#526caa");
+
+    marker.appendChild(triangle);
+    defs.appendChild(marker);
+    svg.appendChild(defs);
+
+    // Draw each winding arrow.
+    arrowPaths.forEach(arrow => {
+      if (arrow.removed) return;
+
+      const group = document.createElementNS(svgNS, "g");
+      group.style.cursor = "pointer";
+
+      const polyline = document.createElementNS(
+        svgNS, "polyline"
+      );
+
+      const coordinates = arrow.points.map(point =>
+        `${point[0] + 0.5},${point[1] + 0.5}`
+      ).join(" ");
+
+      polyline.setAttribute("points", coordinates);
+      polyline.setAttribute("fill", "none");
+      polyline.setAttribute("stroke", "#526caa");
+      polyline.setAttribute("stroke-width", "0.48");
+      polyline.setAttribute("stroke-linecap", "round");
+      polyline.setAttribute("stroke-linejoin", "round");
+      polyline.setAttribute("marker-end", "url(#arrow-head)");
+
+      // Wider invisible hit area for easier tapping.
+      const hitArea = polyline.cloneNode();
+      hitArea.setAttribute("stroke", "transparent");
+      hitArea.setAttribute("stroke-width", "0.9");
+      hitArea.removeAttribute("marker-end");
+
+      group.appendChild(polyline);
+      group.appendChild(hitArea);
+
+      group.addEventListener("click", () => {
+        removeArrow(arrow.id);
+      });
+
+      svg.appendChild(group);
+    });
+
+    arrowBoard.appendChild(svg);
+  }
+
+  function isArrowBlocked(arrow) {
+    const lastPoint = arrow.points[arrow.points.length - 1];
+    const direction = arrowDirections[arrow.dir];
+
+    let x = lastPoint[0] + direction[0];
+    let y = lastPoint[1] + direction[1];
+
+    while (x >= 0 && x < 8 && y >= 0 && y < 8) {
+      const blocked = arrowPaths.some(other => {
+        if (other.removed || other.id === arrow.id) {
+          return false;
+        }
+
+        return other.points.some(point =>
+          point[0] === x && point[1] === y
+        );
+      });
+
+      if (blocked) return true;
+
+      x += direction[0];
+      y += direction[1];
+    }
+
+    return false;
+  }
+
+  function removeArrow(id) {
+    if (arrowLocked) return;
+
+    const arrow = arrowPaths.find(item => item.id === id);
+
+    if (!arrow || arrow.removed) return;
+
+    arrowMoveCount++;
+
+    if (isArrowBlocked(arrow)) {
+      arrowLifeCount--;
+      updateArrowStats();
+
+      if (arrowLifeCount <= 0) {
+        arrowLocked = true;
+        setTimeout(() => {
+          alert("No lives left! Try the level again.");
+          startArrowLevel();
+        }, 250);
+      }
+
+      return;
+    }
+
+    arrow.removed = true;
+    updateArrowStats();
+    drawArrowBoard();
+
+    if (arrowPaths.every(item => item.removed)) {
+      arrowLocked = true;
+      arrowWin.classList.remove("hidden");
+    }
+  }
+
+  function arrowHint() {
+    if (arrowLocked) return;
+
+    const available = arrowPaths.find(item =>
+      !item.removed && !isArrowBlocked(item)
+    );
+
+    if (available) {
+      const oldColor = "#526caa";
+      const svg = arrowBoard.querySelector("svg");
+
+      if (!svg) return;
+
+      const groups = svg.querySelectorAll("g");
+      const group = groups[available.id];
+
+      if (group) {
+        group.querySelector("polyline").setAttribute(
+          "stroke", "#23a66b"
+        );
+
+        setTimeout(() => {
+          if (group.isConnected) {
+            group.querySelector("polyline").setAttribute(
+              "stroke", oldColor
+            );
+          }
+        }, 1000);
+      }
+    }
+  }
+
+  // Connect Arrow Escape buttons.
+  $("arrow-card").addEventListener("click", openArrowGame);
+  $("arrow-back-button").addEventListener("click", closeArrowGame);
+  $("arrow-restart").addEventListener("click", startArrowLevel);
+  $("arrow-hint").addEventListener("click", arrowHint);
+
+  $("arrow-next-level").addEventListener("click", () => {
+    arrowLevel++;
+    startArrowLevel();
+  });
+
+  $("arrow-settings").addEventListener("click", () => {
+    alert("More difficulty settings coming soon!");
+  });
+
+  $("previous-level").addEventListener("click", () => {
+    if (arrowLevel > 1) {
+      arrowLevel--;
+      startArrowLevel();
+    }
+  });
+
   // Initial setup.
   updateStats();
 });
