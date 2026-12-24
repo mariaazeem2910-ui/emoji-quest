@@ -365,3 +365,108 @@ footer {
     border-radius: 13px;
   }
 }
+/* ARROW ESCAPE GAME */
+
+.arrow-level {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #fff;
+  border: 1px solid #e9eaf1;
+  border-radius: 14px;
+  padding: 12px 18px;
+  margin-bottom: 15px;
+}
+
+.arrow-level button {
+  background: #eeeaff;
+  border: none;
+  border-radius: 9px;
+  width: 38px;
+  height: 38px;
+  color: #7658c9;
+  font-size: 23px;
+}
+
+.arrow-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.arrow-stats .stat-card strong {
+  font-size: 16px;
+}
+
+.arrow-board {
+  width: 100%;
+  max-width: 520px;
+  aspect-ratio: 1;
+  margin: auto;
+  background: #e9edf7;
+  border: 8px solid #dce2f0;
+  border-radius: 18px;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  overflow: hidden;
+  gap: 2px;
+  padding: 8px;
+}
+
+.arrow-cell {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: clamp(15px, 4vw, 27px);
+  color: #34456b;
+  background: #f8faff;
+  border-radius: 5px;
+  font-weight: bold;
+}
+
+.arrow-cell.empty {
+  background: transparent;
+}
+
+.arrow-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 22px 0;
+}
+
+.arrow-actions button {
+  border: none;
+  border-radius: 12px;
+  padding: 13px 22px;
+  background: #eeeaff;
+  color: #7658c9;
+  font-weight: bold;
+}
+
+.arrow-actions button:active,
+.arrow-level button:active {
+  transform: scale(.95);
+}
+
+#arrow-screen .win-message {
+  margin-bottom: 25px;
+}
+
+@media (max-width: 600px) {
+  .arrow-board {
+    border-width: 5px;
+    padding: 5px;
+    gap: 1px;
+  }
+
+  .arrow-cell {
+    border-radius: 3px;
+  }
+
+  .arrow-actions button {
+    padding: 12px 17px;
+  }
+}
