@@ -2,140 +2,110 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#17132d">
-  <title>Emoji Quest</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fc">
+  <title>Mini Game Hub</title>
   <link rel="stylesheet" href="style.css">
+  <script src="script.js?v=1" defer></script>
 </head>
 <body>
 
   <header class="topbar">
-    <div class="logo">🧩 Emoji Quest</div>
-    <div class="coins">🪙 <span id="coins">100</span></div>
+    <a class="logo" href="#" id="home-link">🎮 Mini Game Hub</a>
+    <span class="profile">👤 Player</span>
   </header>
 
   <main>
-    <!-- HOME SCREEN -->
+    <!-- HOME -->
     <section id="home-screen">
-      <section class="hero">
-        <p class="eyebrow">THE ULTIMATE EMOJI CHALLENGE</p>
-        <h1>Can you guess<br>the answer? 🤔</h1>
-        <p>Choose your favourite quiz and test your emoji skills!</p>
-      </section>
+      <div class="hero">
+        <span class="hero-tag">YOUR LITTLE ARCADE</span>
+        <h1>Play. Think. Have Fun.</h1>
+        <p>Choose a game and challenge yourself!</p>
+      </div>
 
       <section class="games-section">
-        <h2>Choose your game</h2>
+        <h2>All Games</h2>
+
         <div class="game-grid">
-          <button class="game-card animal" onclick="openGame('animals')">
-            <span class="game-emoji">🐯</span>
-            <span class="game-name">Animal Quiz</span>
-            <span class="game-info">100 Levels</span>
+          <button class="game-card" id="memory-card">
+            <span class="game-icon">🧠</span>
+            <span class="game-title">Memory Match</span>
+            <span class="game-description">Find all matching pairs</span>
+            <span class="play-label">PLAY NOW →</span>
           </button>
 
-          <button class="game-card movie" onclick="comingSoon('Movie Quiz')">
-            <span class="game-emoji">🎬</span>
-            <span class="game-name">Movie Quiz</span>
-            <span class="game-info">Coming Soon</span>
-          </button>
+          <div class="game-card coming-card">
+            <span class="game-icon">🐍</span>
+            <span class="game-title">Snake Game</span>
+            <span class="game-description">Coming soon</span>
+          </div>
 
-          <button class="game-card place" onclick="comingSoon('Place Quiz')">
-            <span class="game-emoji">🌍</span>
-            <span class="game-name">Place Quiz</span>
-            <span class="game-info">Coming Soon</span>
-          </button>
+          <div class="game-card coming-card">
+            <span class="game-icon">🧩</span>
+            <span class="game-title">Emoji Quiz</span>
+            <span class="game-description">Coming soon</span>
+          </div>
 
-          <button class="game-card food" onclick="comingSoon('Food Quiz')">
-            <span class="game-emoji">🍕</span>
-            <span class="game-name">Food Quiz</span>
-            <span class="game-info">Coming Soon</span>
-          </button>
-
-          <button class="game-card object" onclick="comingSoon('Object Quiz')">
-            <span class="game-emoji">⌚</span>
-            <span class="game-name">Object Quiz</span>
-            <span class="game-info">Coming Soon</span>
-          </button>
-
-          <button class="game-card sport" onclick="comingSoon('Sports Quiz')">
-            <span class="game-emoji">⚽</span>
-            <span class="game-name">Sports Quiz</span>
-            <span class="game-info">Coming Soon</span>
-          </button>
+          <div class="game-card coming-card">
+            <span class="game-icon">💧</span>
+            <span class="game-title">Water Sort</span>
+            <span class="game-description">Coming soon</span>
+          </div>
         </div>
       </section>
     </section>
 
-    <!-- ANIMAL LEVEL SCREEN -->
-    <section id="levels-screen" class="hidden">
-      <button class="back-button" onclick="goHome()">← Home</button>
+    <!-- MEMORY GAME -->
+    <section id="memory-screen" class="hidden">
+      <button class="back-button" id="back-button">← All Games</button>
 
-      <div class="screen-heading">
-        <div class="big-emoji">🐯</div>
-        <h1>Animal Quiz</h1>
-        <p>Choose a level and guess the animal!</p>
+      <div class="game-heading">
+        <span>🧠 MEMORY CHALLENGE</span>
+        <h1>Memory Match</h1>
+        <p>Find every matching pair!</p>
       </div>
 
-      <div class="progress-info">
-        <span>Level Progress</span>
-        <span id="progress-text">0 / 100</span>
+      <div class="game-controls">
+        <label for="difficulty">Difficulty</label>
+        <select id="difficulty">
+          <option value="easy">Easy · 8 pairs</option>
+          <option value="medium">Medium · 10 pairs</option>
+          <option value="hard">Hard · 12 pairs</option>
+        </select>
       </div>
 
-      <div class="progress-track">
-        <div id="progress-fill"></div>
-      </div>
-
-      <div id="level-grid" class="level-grid"></div>
-    </section>
-
-    <!-- PUZZLE SCREEN -->
-    <section id="game-screen" class="hidden">
-      <button class="back-button" onclick="showLevels()">← Levels</button>
-
-      <div class="puzzle-header">
-        <span id="level-title">Level 1</span>
-        <span>🐯 Animal Quiz</span>
-      </div>
-
-      <div class="puzzle-card">
-        <p class="eyebrow">GUESS THE ANIMAL</p>
-        <div id="puzzle-emojis" class="puzzle-emojis">🦁 👑</div>
-        <p class="question-text">Which animal is this?</p>
-
-        <input
-          id="answer-input"
-          type="text"
-          placeholder="Type your answer..."
-          autocomplete="off"
-          maxlength="30"
-        >
-
-        <button class="submit-button" onclick="checkAnswer()">
-          Submit Answer
-        </button>
-
-        <p id="feedback" class="feedback"></p>
-
-        <div class="hint-row">
-          <button class="hint-button" onclick="useHint()">
-            💡 Reveal a letter (-20 coins)
-          </button>
+      <div class="stats">
+        <div class="stat-card">
+          <span>Moves</span>
+          <strong id="moves">0</strong>
         </div>
-
-        <p id="hint-text" class="hint-text"></p>
+        <div class="stat-card">
+          <span>Time</span>
+          <strong id="timer">00:00</strong>
+        </div>
+        <div class="stat-card">
+          <span>Matches</span>
+          <strong id="matches">0 / 8</strong>
+        </div>
       </div>
 
-      <button class="back-button bottom-back" onclick="showLevels()">
-        Back to Levels
-      </button>
-    </section>
+      <div id="memory-grid" class="memory-grid"></div>
 
+      <button id="restart-button" class="restart-button">
+        ↻ Restart Game
+      </button>
+
+      <div id="win-message" class="win-message hidden">
+        <div class="win-emoji">🏆</div>
+        <h2>You did it!</h2>
+        <p id="win-details"></p>
+        <button id="play-again-button">Play Again</button>
+      </div>
+    </section>
   </main>
 
-  <footer>Made for curious minds ✨</footer>
+  <footer>Mini Game Hub · Made for fun ✨</footer>
 
-  <script>
-window.onerror = function(message, source, line) {
-  alert("Game error: " + message + " | Line: " + line);
-};
-</script>
-<script src="script.js?v=3"></script>
+</body>
+</html>
