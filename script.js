@@ -342,79 +342,89 @@ document.addEventListener("DOMContentLoaded", () => {
       arrowLevel < 4 ? "Normal" : "Hard";
   }
 
-  function drawArrowBoard() {
-    const svgNS = "http://www.w3.org/2000/svg";
 
-    arrowBoard.innerHTML = "";
+function drawArrowBoard() {
+  const svgNS = "http://www.w3.org/2000/svg";
 
-    const svg = document.createElementNS(svgNS, "svg");
-    svg.setAttribute("viewBox", "0 0 8 8");
-    svg.setAttribute("preserveAspectRatio", "none");
+  arrowBoard.innerHTML = "";
 
-    
+  const svg = document.createElementNS(svgNS, "svg");
+  svg.setAttribute("viewBox", "0 0 8 8");
+  svg.setAttribute("width", "100%");
+  svg.setAttribute("height", "100%");
 
-    // Draw each winding arrow.
-    arrowPaths.forEach(arrow => {
-      if (arrow.removed) return;
+  arrowPaths.forEach(arrow => {
+    if (arrow.removed) return;
 
-      const group = document.createElementNS(svgNS, "g");
-      group.style.cursor = "pointer";
+    const group = document.createElementNS(svgNS, "g");
+    group.style.cursor = "pointer";
 
-      const polyline = document.createElementNS(
-        svgNS, "polyline"
-      );
+    const points = arrow.points;
+    const last = points[points.length - 1];
+    const previous = points[points.length - 2];
 
-      const coordinates = arrow.points.map(point =>
-        `${point[0] + 0.5},${point[1] + 0.5}`
-      ).join(" ");
+    const dx = last[0] - previous[0];
+    const dy = last[1] - previous[1];
 
-      polyline.setAttribute("points", coordinates);
-      polyline.setAttribute("fill", "none");
-      polyline.setAttribute("stroke", "#526caa");
-      polyline.setAttribute("stroke-width", "0.10");
-      polyline.setAttribute("stroke-linecap", "round");
-      polyline.setAttribute("stroke-linejoin", "round");
-      // Arrowhead marker.
-const defs = document.createElementNS(svgNS, "defs");
-const marker = document.createElementNS(svgNS, "marker");
+    const length = Math.hypot(dx, dy);
+    const ux = dx / length;
+    const uy = dy / length;
 
-marker.setAttribute("id", "arrow-head");
-marker.setAttribute("markerWidth", "0.22");
-marker.setAttribute("markerHeight", "0.22");
-marker.setAttribute("markerUnits", "userSpaceOnUse");
-marker.setAttribute("refX", "0.18");
-marker.setAttribute("refY", "0.11");
-marker.setAttribute("orient", "auto");
+    const polyline = document.createElementNS(
+      svgNS, "polyline"
+    );
 
-const triangle = document.createElementNS(svgNS, "path");
-triangle.setAttribute("d", "M0,0 L0.22,0.11 L0,0.22 Z");
-triangle.setAttribute("fill", "#526caa");
+    polyline.setAttribute(
+      "points",
+      points.map(p => `${p[0] + 0.5},${p[1] + 0.5}`).join(" ")
+    );
 
-marker.appendChild(triangle);
-defs.appendChild(marker);
-svg.appendChild(defs);
-      
-  
+    polyline.setAttribute("fill", "none");
+    polyline.setAttribute("stroke", "#17264f");
+    polyline.setAttribute("stroke-width", "0.09");
+    polyline.setAttribute("stroke-linecap", "round");
+    polyline.setAttribute("stroke-linejoin", "round");
 
-      // Wider invisible hit area for easier tapping.
-      const hitArea = polyline.cloneNode();
-      hitArea.setAttribute("stroke", "transparent");
-      hitArea.setAttribute("stroke-width", "0.35");
-      hitArea.removeAttribute("marker-end");
+    // Small arrowhead.
+    const tipX = last[0] + 0.5 + ux * 0.28;
+    const tipY = last[1] + 0.5 + uy * 0.28;
 
-      group.appendChild(polyline);
-group.appendChild(head);
-group.appendChild(hitArea);
+    const baseX = last[0] + 0.5 - ux * 0.12;
+    const baseY = last[1] + 0.5 - uy * 0.12;
 
-      group.addEventListener("click", () => {
-        removeArrow(arrow.id);
-      });
+    const px = -uy * 0.13;
+    const py = ux * 0.13;
 
-      svg.appendChild(group);
+    const head = document.createElementNS(
+      svgNS, "polygon"
+    );
+
+    head.setAttribute(
+      "points",
+      `${tipX},${tipY} ${baseX + px},${baseY + py} ${baseX - px},${baseY - py}`
+    );
+
+    head.setAttribute("fill", "#17264f");
+
+    // Invisible larger tap area.
+    const hitArea = polyline.cloneNode();
+    hitArea.setAttribute("stroke", "transparent");
+    hitArea.setAttribute("stroke-width", "0.4");
+
+    group.appendChild(polyline);
+    group.appendChild(head);
+    group.appendChild(hitArea);
+
+    group.addEventListener("click", () => {
+      removeArrow(arrow.id);
     });
 
-    arrowBoard.appendChild(svg);
-  }
+    svg.appendChild(group);
+  });
+
+  arrowBoard.appendChild(svg);
+}
+
 
   function isArrowBlocked(arrow) {
     const lastPoint = arrow.points[arrow.points.length - 1];
