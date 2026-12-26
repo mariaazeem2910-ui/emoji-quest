@@ -355,15 +355,15 @@ document.addEventListener("DOMContentLoaded", () => {
     const defs = document.createElementNS(svgNS, "defs");
     const marker = document.createElementNS(svgNS, "marker");
 
-    marker.setAttribute("id", "arrow-head");
-    marker.setAttribute("markerWidth", "5");
-    marker.setAttribute("markerHeight", "5");
-    marker.setAttribute("refX", "4");
-    marker.setAttribute("refY", "2.5");
-    marker.setAttribute("orient", "auto");
+    marker.setAttribute("markerWidth", "0.22");
+marker.setAttribute("markerHeight", "0.22");
+marker.setAttribute("markerUnits", "userSpaceOnUse");
+marker.setAttribute("refX", "0.18");
+marker.setAttribute("refY", "0.11");
+marker.setAttribute("orient", "auto");
 
     const triangle = document.createElementNS(svgNS, "path");
-    triangle.setAttribute("d", "M0,0 L5,2.5 L0,5 Z");
+    triangle.setAttribute("d", "M0,0 L0.22,0.11 L0,0.22 Z");
     triangle.setAttribute("fill", "#526caa");
 
     marker.appendChild(triangle);
@@ -388,7 +388,7 @@ document.addEventListener("DOMContentLoaded", () => {
       polyline.setAttribute("points", coordinates);
       polyline.setAttribute("fill", "none");
       polyline.setAttribute("stroke", "#526caa");
-      polyline.setAttribute("stroke-width", "0.48");
+      polyline.setAttribute("stroke-width", "0.10");
       polyline.setAttribute("stroke-linecap", "round");
       polyline.setAttribute("stroke-linejoin", "round");
       polyline.setAttribute("marker-end", "url(#arrow-head)");
@@ -396,7 +396,7 @@ document.addEventListener("DOMContentLoaded", () => {
       // Wider invisible hit area for easier tapping.
       const hitArea = polyline.cloneNode();
       hitArea.setAttribute("stroke", "transparent");
-      hitArea.setAttribute("stroke-width", "0.9");
+      hitArea.setAttribute("stroke-width", "0.35");
       hitArea.removeAttribute("marker-end");
 
       group.appendChild(polyline);
