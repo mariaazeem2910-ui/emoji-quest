@@ -351,24 +351,7 @@ document.addEventListener("DOMContentLoaded", () => {
     svg.setAttribute("viewBox", "0 0 8 8");
     svg.setAttribute("preserveAspectRatio", "none");
 
-    // Arrowhead marker.
-    const defs = document.createElementNS(svgNS, "defs");
-    const marker = document.createElementNS(svgNS, "marker");
-
-    marker.setAttribute("markerWidth", "0.22");
-marker.setAttribute("markerHeight", "0.22");
-marker.setAttribute("markerUnits", "userSpaceOnUse");
-marker.setAttribute("refX", "0.18");
-marker.setAttribute("refY", "0.11");
-marker.setAttribute("orient", "auto");
-
-    const triangle = document.createElementNS(svgNS, "path");
-    triangle.setAttribute("d", "M0,0 L0.22,0.11 L0,0.22 Z");
-    triangle.setAttribute("fill", "#526caa");
-
-    marker.appendChild(triangle);
-    defs.appendChild(marker);
-    svg.appendChild(defs);
+    
 
     // Draw each winding arrow.
     arrowPaths.forEach(arrow => {
@@ -391,7 +374,27 @@ marker.setAttribute("orient", "auto");
       polyline.setAttribute("stroke-width", "0.10");
       polyline.setAttribute("stroke-linecap", "round");
       polyline.setAttribute("stroke-linejoin", "round");
-      polyline.setAttribute("marker-end", "url(#arrow-head)");
+      // Arrowhead marker.
+const defs = document.createElementNS(svgNS, "defs");
+const marker = document.createElementNS(svgNS, "marker");
+
+marker.setAttribute("id", "arrow-head");
+marker.setAttribute("markerWidth", "0.22");
+marker.setAttribute("markerHeight", "0.22");
+marker.setAttribute("markerUnits", "userSpaceOnUse");
+marker.setAttribute("refX", "0.18");
+marker.setAttribute("refY", "0.11");
+marker.setAttribute("orient", "auto");
+
+const triangle = document.createElementNS(svgNS, "path");
+triangle.setAttribute("d", "M0,0 L0.22,0.11 L0,0.22 Z");
+triangle.setAttribute("fill", "#526caa");
+
+marker.appendChild(triangle);
+defs.appendChild(marker);
+svg.appendChild(defs);
+      
+  
 
       // Wider invisible hit area for easier tapping.
       const hitArea = polyline.cloneNode();
@@ -400,7 +403,8 @@ marker.setAttribute("orient", "auto");
       hitArea.removeAttribute("marker-end");
 
       group.appendChild(polyline);
-      group.appendChild(hitArea);
+group.appendChild(head);
+group.appendChild(hitArea);
 
       group.addEventListener("click", () => {
         removeArrow(arrow.id);
